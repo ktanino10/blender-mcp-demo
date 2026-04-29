@@ -1,0 +1,16 @@
+00:06.488  blend            | Writing user preferences: "/Users/kyosuketanino/Library/Application Support/Blender/5.1/config/userpref.blend" 
+Traceback (most recent call last):
+  File "/Users/kyosuketanino/Library/Application Support/Blender/5.1/scripts/addons/addon.py", line 431, in execute_code
+    exec(code, namespace)
+    ~~~~^^^^^^^^^^^^^^^^^
+  File "<string>", line 16, in <module>
+RuntimeError: Operator bpy.ops.view3d.view_camera.poll() failed, context is incorrect
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/kyosuketanino/Library/Application Support/Blender/5.1/scripts/addons/addon.py", line 259, in _execute_command_internal
+    result = handler(**params)
+  File "/Users/kyosuketanino/Library/Application Support/Blender/5.1/scripts/addons/addon.py", line 436, in execute_code
+    raise Exception(f"Code execution error: {str(e)}")
+Exception: Code execution error: Operator bpy.ops.view3d.view_camera.poll() failed, context is incorrect

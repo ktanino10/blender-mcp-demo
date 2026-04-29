@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" font-family="-apple-system, 'Hiragino Sans', sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1117"/>
+      <stop offset="1" stop-color="#1f2a44"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f78166"/>
+      <stop offset="1" stop-color="#ea4aaa"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="600" fill="url(#bg)"/>
+  <text x="60" y="120" fill="#8b949e" font-size="22" letter-spacing="6">DEMO REPOSITORY</text>
+  <text x="60" y="220" fill="#ffffff" font-size="68" font-weight="700">Blender × Copilot CLI</text>
+  <text x="60" y="290" fill="url(#accent)" font-size="48" font-weight="600">話しかけるだけで、Blender が動く。</text>
+  <text x="60" y="360" fill="#c9d1d9" font-size="22">Copilot CLI に MCP サーバーを 1 行追加するだけで、</text>
+  <text x="60" y="395" fill="#c9d1d9" font-size="22">外部ツールが AI 経由で操作できるようになる体験を録画しています。</text>
+  <g transform="translate(60,470)" font-size="20" fill="#7ee787">
+    <text>▸ ./run_demo.sh</text>
+    <text x="220" fill="#8b949e">→ Blender 起動 + 画面収録 + プレゼンタ実行</text>
+  </g>
+  <text x="60" y="555" fill="#6e7681" font-size="16">▶ results/ に .mov / .log を保存（テスト結果として PR にも添付可能）</text>
+  <g transform="translate(1000,80)">
+    <circle r="60" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+    <text text-anchor="middle" y="-10" fill="#f0f6fc" font-size="14">GitHub</text>
+    <text text-anchor="middle" y="14" fill="#f78166" font-size="22" font-weight="700">Copilot</text>
+    <text text-anchor="middle" y="34" fill="#f0f6fc" font-size="14">CLI</text>
+  </g>
+</svg>
