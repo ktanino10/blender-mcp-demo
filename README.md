@@ -1,93 +1,95 @@
-# 🎬 Blender × GitHub Copilot CLI × MCP デモ
+# 🧪 Copilot CLI × Blender 検証リポジトリ
 
-> **「話しかけるだけで Blender が動く」** — Copilot CLI が MCP（Model Context Protocol）で
-> 外部ツールへ自然に拡張される様子をワンショットで見せるためのデモリポジトリです。
+> **「GitHub Copilot CLI と Blender を MCP でつないだとき、実際どこまでできるのか？」**
+> を実験単位で検証・記録していく作業ログです。
 
-[![demo](results/poster.svg)](results/)
-
----
-
-## 🪄 何が面白いのか
-
-GitHub Copilot CLI は、ターミナルから自然言語で AI と対話して開発できるツールです。
-そこに **MCP サーバー** を 1 つ追加するだけで、Copilot が扱えるツール群が一気に拡張されます。
-
-このリポジトリでは、Copilot CLI に `blender-mcp` サーバーを繋ぎ、
-
-> 「カラフルなキューブで塔を作って、てっぺんに金色の球を載せて、バウンドさせて」
-
-といった日本語の指示だけで、実際に Blender 上で 3D シーンが組み上がっていく様子を録画しています。
-
-これは Blender に限らず、**Figma / Notion / Slack / 自社 API / 自社プロダクト**…
-社内に MCP サーバーを 1 本立てれば、Copilot CLI から「話しかけるだけ」で操作できる
-**コラボレーションプラットフォーム**が手に入ることを意味します。
+このリポジトリは"How-to"ではなく **"What works / what doesn't"** をためる場所です。
+新しい使い方を試したら `experiments/` に 1 ファイル足し、結果（ログ・動画・気付き）を残していきます。
 
 ---
 
-## 🧩 アーキテクチャ
+## 🎯 目的
+
+GitHub Copilot CLI に [`blender-mcp`](https://github.com/ahujasid/blender-mcp) を接続し、
+**自然言語の指示だけで Blender をどこまで操れるか** を継続的に検証する。
+
+具体的に答えたい問い:
+
+- Copilot CLI から Blender の `bpy` API はどれくらい安定して呼べるか？
+- どんなタスクが「一発」で通り、どんなタスクが「人間の介在」を要するか？
+- MCP サーバー側（`blender-mcp`）のツール粒度は実用に足るか？
+- アーティスト/エンジニアの日常ワークフローを置き換える/拡張できる箇所はどこか？
+
+---
+
+## 🧩 検証対象スタック
 
 ```mermaid
 flowchart LR
-    User["👤 開発者<br/>（自然言語）"]
-    CLI["🤖 GitHub Copilot CLI<br/>(claude / gpt-5)"]
-    Cfg["~/.copilot/mcp-config.json<br/>1 行追加で MCP 拡張"]
-    MCP["🔌 blender-mcp<br/>(uvx, stdio)"]
+    User["👤 検証者（自然言語）"]
+    CLI["🤖 GitHub Copilot CLI"]
+    Cfg["~/.copilot/mcp-config.json"]
+    MCP["🔌 blender-mcp (uvx)"]
     Addon["🧱 Blender アドオン<br/>TCP 9876"]
-    Blender["🎨 Blender<br/>(3D ビューポート)"]
+    Blender["🎨 Blender 5.x"]
 
-    User -- "「塔を作って」" --> CLI
+    User --> CLI
     Cfg -. 設定 .-> CLI
-    CLI -- tool call --> MCP
-    MCP -- JSON over TCP --> Addon
-    Addon -- bpy API --> Blender
-    Blender -- 結果 --> User
+    CLI -- MCP tool call --> MCP
+    MCP -- JSON/TCP --> Addon
+    Addon -- bpy --> Blender
 ```
 
-ポイントは **Copilot CLI 側の追加コストがほぼゼロ** であること。
-ユーザーは `~/.copilot/mcp-config.json` に数行書くだけで、社内ツール／OSS／ハードウェアまで
-Copilot から扱えるようになります。
+`blender-mcp` が公開しているツール（抜粋）:
+
+| ツール | 概要 | 検証ステータス |
+| --- | --- | --- |
+| `get_scene_info` | シーン内オブジェクト一覧 | ✅ E001 で確認 |
+| `get_object_info` | 個別オブジェクト詳細 | ⏳ |
+| `get_viewport_screenshot` | ビューポート画像取得 | ⏳ |
+| `execute_code` | 任意 `bpy` コード実行 | ✅ E001 で確認 |
+| `get_polyhaven_*` / `set_texture` | PolyHaven 連携 | ⏳ |
+| `create_rodin_job` ほか | Hyper3D / Rodin 連携 | ⏳ |
+| `search_sketchfab_models` ほか | Sketchfab 連携 | ⏳ |
+| `create_hunyuan_job` ほか | Hunyuan3D 連携 | ⏳ |
 
 ---
 
-## 🎥 実演動画
+## 📚 実験一覧
 
-| ファイル | 内容 |
-| --- | --- |
-| [`results/blender_mcp_demo_latest.mov`](results/) | ターミナル（Copilot CLI 風プロンプト）と Blender ビューポートを並べた録画 |
-| [`results/demo_*.log`](results/) | プレゼンタが出力したテキストログ（CI でも検証可能） |
-| [`results/blender_*.log`](results/) | Blender 本体のログ |
+検証は `experiments/EXXX-*.md` に 1 件ずつ記録します。
 
-> 🎞 動画ファイルは Git LFS を使わず直接コミットしています（数十秒・数 MB 程度）。
-> 大きくなる場合は GitHub Releases へのアップロードに切り替える運用を推奨します。
+| ID | タイトル | プロンプト要約 | 結果 |
+| --- | --- | --- | --- |
+| [E001](experiments/E001-basic-scene.md) | 基本シーン構築 | 「キューブ塔を作って金属球を載せてバウンドさせて」 | ✅ ほぼ一発成功 / 1 件カメラ視点切替で `temp_override` 起因のエラー |
 
----
-
-## 🗣 デモシナリオ（プロンプト全文）
-
-実際にユーザーが Copilot CLI で打つ想定のプロンプトは [`prompts.md`](prompts.md) に
-まとめてあります。どんな日本語指示が、どの MCP ツール呼び出しに変換されるかを
-1:1 で対応付けて掲載しています。
+> 新しい実験を追加するときは [`experiments/_TEMPLATE.md`](experiments/_TEMPLATE.md) をコピーしてください。
 
 ---
 
-## 🚀 自分で再現する
+## 📊 これまでの主な気付き
 
-### 必要なもの
+- **`execute_code` は強力だが両刃の剣**: 任意 Python が走るので「とりあえず何でもできる」反面、
+  ツール粒度が荒く、何が起きたかがログから追いづらい。粒度の細かいツール
+  （`get_scene_info` など）と組み合わせるとデバッグが楽。
+- **コンテキスト依存 API は要注意**: `bpy.ops.view3d.view_camera()` のように
+  「特定エリアのコンテキスト」を要求する API は `temp_override` でも失敗するケースあり。
+  Copilot に「area/region を明示して」と指示するとリトライで通ることが多い。
+- **アドオン側の起動はやや時間がかかる**: 起動～`127.0.0.1:9876` リッスンまで
+  数十秒のオーダー。CI 化する場合はリトライ前提のヘルスチェック推奨。
 
-- macOS
-- [Blender](https://www.blender.org/) … `brew install --cask blender`
-- [uv](https://github.com/astral-sh/uv) … `brew install uv`
-- Python 3.10+
-- ターミナルアプリに **画面収録** の権限（システム設定 → プライバシーとセキュリティ → 画面収録）
+---
 
-### 手順
+## 🚀 検証環境を立ち上げる
+
+検証者向けの最低限のセットアップ:
 
 ```bash
-# 1. クローン
-git clone https://github.com/<your-org>/blender-mcp-demo.git
-cd blender-mcp-demo
+# 1. 必要ツール
+brew install --cask blender
+brew install uv
 
-# 2. Copilot CLI に MCP サーバー登録（ホームディレクトリ）
+# 2. Copilot CLI に MCP 登録（~/.copilot/mcp-config.json）
 mkdir -p ~/.copilot
 cat > ~/.copilot/mcp-config.json <<'JSON'
 {
@@ -102,50 +104,58 @@ cat > ~/.copilot/mcp-config.json <<'JSON'
 }
 JSON
 
-# 3. 録画つきデモを実行
-./run_demo.sh           # デフォルト 45 秒
-DURATION=60 ./run_demo.sh   # 長さを変えたい時
+# 3. このリポジトリをクローン
+git clone https://github.com/ktanino10/blender-mcp-demo.git
+cd blender-mcp-demo
+
+# 4. Blender を MCP 受信モードで立ち上げる
+/Applications/Blender.app/Contents/MacOS/Blender --python blender_startup.py
 ```
 
-実行すると、
+これで Blender が立ち上がり、別ターミナルから `copilot` を起動すれば
+そのまま Blender に指示が飛ばせます。
 
-1. Blender を起動してアドオンを自動インストール／有効化
-2. アドオン内で TCP サーバーを起動（127.0.0.1:9876）
-3. Blender と iTerm2 を画面の左右に並べる
-4. macOS 標準の `screencapture -v` で画面収録を開始
-5. プレゼンタが Copilot CLI 風の対話を演出しながら MCP コマンドを送信
-6. `results/` に `.mov` と `.log` を保存
-
-という流れで、社内/顧客に見せられる成果物が一発で揃います。
+> 実験の **再現** に動画ではなくスクリプトを用意してあります。
+> `experiments/EXXX-*.md` 内の "再現" セクションから対応する `.py` を実行してください。
+> 録画手順そのものは [`docs/recording.md`](docs/recording.md) にまとめています（あくまで証跡用途）。
 
 ---
 
-## 📁 ファイル構成
+## 📁 リポジトリ構成
 
 ```
 .
-├── README.md             ← このファイル
-├── prompts.md            ← デモで使う日本語プロンプト一覧
-├── addon.py              ← blender-mcp の Blender アドオン（vendored）
-├── blender_startup.py    ← Blender 起動時にアドオンを install→enable→start
-├── demo_presenter.py     ← Copilot CLI 風の演出で MCP を駆動するプレゼンタ
-├── demo_client.py        ← 同じシーンを最小コードで動かす素のクライアント
-├── run_demo.sh           ← Blender 起動 + 画面収録 + プレゼンタ実行のオーケストレータ
-└── results/              ← 録画とログ（テスト結果アーティファクト）
+├── README.md                ← 検証の目的・サマリ・気付き
+├── experiments/             ← 1 実験 1 ファイル
+│   ├── _TEMPLATE.md
+│   └── E001-basic-scene.md
+├── scripts/                 ← 各実験で使うクライアントコード
+│   ├── presenter.py         ← Copilot CLI 風の対話演出版
+│   └── basic_scene.py       ← E001 の素のクライアント
+├── addon.py                 ← blender-mcp アドオン（vendored）
+├── blender_startup.py       ← Blender 側で MCP サーバーを起動するスクリプト
+├── run_demo.sh              ← 録画付きで実験を流すオーケストレータ
+├── docs/
+│   └── recording.md         ← 画面収録のやり方（証跡が必要なときだけ）
+└── results/                 ← 実験ごとのログ・動画・スクリーンショット
 ```
 
 ---
 
-## 💡 こう拡張できます
+## 🤝 検証への参加
 
-- **社内 API 用 MCP サーバー** を立てて Copilot CLI から呼べば、社内システム操作も自然言語化
-- **GitHub Actions** からこのスクリプトを定期実行 → Releases に動画を貼って「動く README」化
-- **Codespaces** で同じ環境を瞬時に再現（Blender はヘッドレスモード `-b` で）
-- **GitHub Pages** に動画を配信 → 営業資料にそのまま埋め込み
+新しい使い方を思い付いたら:
+
+1. `experiments/_TEMPLATE.md` をコピーして `EXXX-...md` を作る
+2. プロンプト・期待結果・実行手順・観察を書く
+3. 実行ログ／スクリーンショット／動画を `results/EXXX/` に置く
+4. README の「実験一覧」と「気付き」を更新して PR
+
+レポートが集まるほど **「Copilot CLI × Blender の現在地」のリファレンス** になります。
 
 ---
 
-## 🪪 ライセンス / クレジット
+## 🪪 ライセンス
 
-- `addon.py` は [ahujasid/blender-mcp](https://github.com/ahujasid/blender-mcp) の MIT ライセンスに準拠
-- 本デモコードは MIT License
+- 本リポジトリのコード: MIT
+- `addon.py`: 上流 [ahujasid/blender-mcp](https://github.com/ahujasid/blender-mcp) (MIT) を vendored

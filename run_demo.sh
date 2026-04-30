@@ -97,7 +97,7 @@ REC_PID=$!
 sleep 3
 
 echo "[run] Running demo presenter..."
-python3 -u demo_presenter.py | tee "$OUT_DIR/demo_${TS}.log"
+python3 -u scripts/presenter.py | tee "$OUT_DIR/demo_${TS}.log"
 
 echo "[run] Demo done. Waiting for recorder to finish..."
 wait "$REC_PID" || true
