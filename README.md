@@ -46,7 +46,7 @@ flowchart LR
 | --- | --- | --- |
 | `get_scene_info` | シーン内オブジェクト一覧 | ✅ E001 で確認 |
 | `get_object_info` | 個別オブジェクト詳細 | ⏳ |
-| `get_viewport_screenshot` | ビューポート画像取得 | ⏳ |
+| `get_viewport_screenshot` | ビューポート画像取得 | ✅ E002 で確認 |
 | `execute_code` | 任意 `bpy` コード実行 | ✅ E001 で確認 |
 | `get_polyhaven_*` / `set_texture` | PolyHaven 連携 | ⏳ |
 | `create_rodin_job` ほか | Hyper3D / Rodin 連携 | ⏳ |
@@ -62,6 +62,7 @@ flowchart LR
 | ID | タイトル | プロンプト要約 | 結果 |
 | --- | --- | --- | --- |
 | [E001](experiments/E001-basic-scene.md) | 基本シーン構築 | 「キューブ塔を作って金属球を載せてバウンドさせて」 | ✅ ほぼ一発成功 / 1 件カメラ視点切替で `temp_override` 起因のエラー |
+| [E002](experiments/E002-bathbomb-mold-2d.md) | 球体マスコット 3D モック + バスボム成形モールド 2D 図面 | 「球体マスコット作って → やっぱり 2D 設計図ほしい」 | ✅ 3D / 2D とも到達 / 4 つの罠（EEVEE 名称・Skin modifier 不可視・Action API 変更・アニメ停止後ビュー） |
 
 > 新しい実験を追加するときは [`experiments/_TEMPLATE.md`](experiments/_TEMPLATE.md) をコピーしてください。
 
@@ -77,6 +78,16 @@ flowchart LR
   Copilot に「area/region を明示して」と指示するとリトライで通ることが多い。
 - **アドオン側の起動はやや時間がかかる**: 起動～`127.0.0.1:9876` リッスンまで
   数十秒のオーダー。CI 化する場合はリトライ前提のヘルスチェック推奨。
+- **Blender バージョン差で `enum` / API がちょいちょい折れる** (E002):
+  `BLENDER_EEVEE_NEXT` は 5.x で `BLENDER_EEVEE` に戻り、`Action.fcurves` は
+  layered actions API 経由に変更。`bpy` を叩く execute_code は defensive に
+  try/except で両 API を見ておくと安定する。
+- **Skin modifier はデモ自動操作に向かない** (E002):
+  ルート頂点未指定だとコード成功なのに表示が空、という最悪パターン。
+  経線/輪郭は Bezier (POLY) curve + `bevel_depth` の方が一発で安定。
+- **Blender ⇄ matplotlib のピボットは AI 側で判断可能** (E002):
+  「3D モック」から「2D 設計図」へ要件が折れた瞬間、Blender シーンは破棄せず
+  別出力として matplotlib に振り直すと、Blender に 2D 製図させるより圧倒的に速い。
 
 ---
 
@@ -128,10 +139,13 @@ cd blender-mcp-demo
 ├── README.md                ← 検証の目的・サマリ・気付き
 ├── experiments/             ← 1 実験 1 ファイル
 │   ├── _TEMPLATE.md
-│   └── E001-basic-scene.md
+│   ├── E001-basic-scene.md
+│   └── E002-bathbomb-mold-2d.md
 ├── scripts/                 ← 各実験で使うクライアントコード
 │   ├── presenter.py         ← Copilot CLI 風の対話演出版
-│   └── basic_scene.py       ← E001 の素のクライアント
+│   ├── basic_scene.py       ← E001 の素のクライアント
+│   ├── blender_mascot_sphere.py  ← E002 の Blender 側 3D モック
+│   └── mascot_mold_2d.py    ← E002 の 2D モールド設計図ジェネレータ
 ├── addon.py                 ← blender-mcp アドオン（vendored）
 ├── blender_startup.py       ← Blender 側で MCP サーバーを起動するスクリプト
 ├── run_demo.sh              ← 録画付きで実験を流すオーケストレータ
